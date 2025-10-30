@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你的每一天</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #0a0e29;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: "Microsoft YaHei", sans-serif;
+            position: relative;
+        }
+        
+        /* 流星背景样式 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+        }
+        
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+            border-radius: 50%;
+            transform: rotate(45deg);
+            animation: shooting 3s linear infinite;
+        }
+        
+        @keyframes shooting {
+            0% {
+                transform: translateX(0) translateY(0) rotate(45deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(300px) translateY(300px) rotate(45deg);
+                opacity: 0;
+            }
+        }
+        
+        .control-panel {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+            margin: 50px auto;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .panel-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            width: 100%;
+            display: block;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .custom-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .custom-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        .start-button {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .counter {
+            text-align: center;
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        .counter span {
+            color: #e74c3c;
+            font-size: 20px;
+        }
+        
+        .status-message {
+            text-align: center;
+            font-size: 14px;
+            color: #95a5a6;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .popup-window {
+            position: fixed;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            z-index: 1000;
+            min-width: 250px;
+            padding: 0;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .popup-title-bar {
+            background: rgba(255, 255, 255, 0.98); /* 白色背景，几乎不透明 */
+            padding: 12px 15px;
+            color: #0b0b0b; /* 黑色文字 */
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            width: 100%;
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.06); /* 底部微弱分隔线增强层次 */
+        }
+        
+        .popup-close-btn {
+            background: rgba(0, 0, 0, 0.06);
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #0b0b0b; /* 黑色图标/文字 */
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            border-radius: 50%;
+            transition: all 0.18s ease;
+        }
+
+        .popup-close-btn:hover {
+            background: rgba(0, 0, 0, 0.12);
+            transform: rotate(90deg);
+        }
+        
+        .popup-content {
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            color: #2c3e50; /* 内容文字使用深色以便在浅色背景下可读 */
+            white-space: nowrap;
+            background-color: transparent; /* 内容区域背景透明 */
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); /* 轻微高光改善浅色背景下的视觉层次 */
+        }
+
+        
+        @media (max-width: 576px) {
+            .control-panel {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            
+            .popup-content {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 流星背景 -->
+    <div class="stars" id="stars"></div>
+    
+    
+    <div class="control-panel">
+        <div class="panel-title">你的每一天</div>
+        
+        <div class="input-section">
+            <input type="text" class="custom-input" id="customText" placeholder="请输入你的姓名">
+        </div>
+        <button class="start-button" id="startBtn">开始</button>
+        <div class="status-message" id="statusMessage">请输入你的姓名，然后点击开始按钮</div>
+    </div>
+
+    <!-- Bootstrap JS and Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // 基础励志消息数组
+        const baseMessages = [
+            "每一天都是新的开始！",
+            "坚持就是胜利！",
+            "努力不会辜负你！",
+            "相信自己，你能行！",
+            "成功源于不懈的努力！",
+            "越努力，越幸运！",
+            "梦想还是要有的，万一实现了呢！",
+            "不要轻易放弃，阳光总在风雨后！",
+            "今天的努力，明天的实力！",
+            "行动是成功的阶梯！"
+        ];
+        
+        let popupInterval = null;
+        let windowCounter = 0;
+        let isRunning = false;
+        let customText = ""; // 用户自定义文本
+        
+        // 创建流星背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            
+            // 创建静态星星
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // 随机大小和位置
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                star.style.opacity = Math.random() * 0.7 + 0.3;
+                
+                // 添加闪烁动画
+                star.style.animation = `twinkle ${Math.random() * 5 + 3}s infinite alternate`;
+                
+                starsContainer.appendChild(star);
+            }
+            
+            // 创建流星
+            for (let i = 0; i < 5; i++) {
+                const shootingStar = document.createElement('div');
+                shootingStar.classList.add('shooting-star');
+                
+                // 随机位置和延迟
+                shootingStar.style.left = `${Math.random() * 100}vw`;
+                shootingStar.style.top = `${Math.random() * 100}vh`;
+                shootingStar.style.animationDelay = `${Math.random() * 10}s`;
+                
+                starsContainer.appendChild(shootingStar);
+            }
+        }
+        
+        // 添加闪烁动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes twinkle {
+                0% { opacity: 0.3; }
+                100% { opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 生成浅色系随机颜色，确保为浅色调以便标题白色可读
+        function generateRandomColor() {
+            // 生成柔和的浅色：RGB 值限制在 180-250 之间
+            const r = Math.floor(Math.random() * 71) + 180; // 180-250
+            const g = Math.floor(Math.random() * 71) + 180;
+            const b = Math.floor(Math.random() * 71) + 180;
+            // 返回带微小透明度的 rgb，使颜色看起来更柔和
+            return `rgba(${r}, ${g}, ${b}, 0.95)`;
+        }
+        
+        // 获取随机消息
+        function getRandomMessage() {
+            return baseMessages[Math.floor(Math.random() * baseMessages.length)];
+        }
+        
+        // 创建弹窗窗口
+        function createPopupWindow() {
+            // 如果已达到150个弹窗，则停止
+            if (windowCounter >= 150) {
+                stopPopup();
+                document.getElementById('statusMessage').textContent = "已达到150个弹窗，弹窗已停止";
+                return;
+            }
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            // 获取随机消息
+            const message = getRandomMessage();
+            
+            // 创建临时元素测量文本宽度
+            const tempElement = document.createElement('span');
+            tempElement.style.fontSize = '18px';
+            tempElement.style.fontFamily = '"Microsoft YaHei", sans-serif';
+            tempElement.style.visibility = 'hidden';
+            tempElement.style.position = 'absolute';
+            tempElement.style.whiteSpace = 'nowrap';
+            tempElement.textContent = message;
+            document.body.appendChild(tempElement);
+            
+            // 计算文本宽度
+            const textWidth = tempElement.offsetWidth;
+            document.body.removeChild(tempElement);
+            
+            // 设置窗口宽度（文本宽度 + 内边距）
+            const width = Math.max(250, textWidth + 60);
+            const height = 100; // 固定高度
+            
+            // 随机设置窗口位置
+            const x = Math.floor(Math.random() * Math.max(1, screenWidth - width));
+            const y = Math.floor(Math.random() * Math.max(1, screenHeight - height));
+            
+            // 生成随机背景色
+            const randomColor = generateRandomColor();
+            
+            // 创建窗口元素
+            const popup = document.createElement('div');
+            popup.className = 'popup-window';
+            popup.style.width = `${width}px`;
+            popup.style.height = `${height}px`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            popup.style.backgroundColor = randomColor; // 使用随机颜色作为背景
+            
+            // 创建标题栏 - 使用用户输入的文字作为标题
+            const titleBar = document.createElement('div');
+            titleBar.className = 'popup-title-bar';
+            const titleText = customText || "温馨提示"; // 如果没有输入文字，则使用默认值
+            titleBar.innerHTML = `
+                <span>${titleText}</span>
+                <button class="popup-close-btn">×</button>
+            `;
+            
+            // 创建内容区域
+            const content = document.createElement('div');
+            content.className = 'popup-content';
+            content.textContent = message;
+            
+            // 组装窗口
+            popup.appendChild(titleBar);
+            popup.appendChild(content);
+            document.body.appendChild(popup);
+            
+            // 添加关闭按钮事件
+            const closeBtn = titleBar.querySelector('.popup-close-btn');
+            closeBtn.addEventListener('click', () => {
+                document.body.removeChild(popup);
+                windowCounter--;
+                document.getElementById('counter').textContent = windowCounter;
+                
+                // 如果弹窗数量减少到150以下，并且之前是运行状态，可以重新开始
+                if (windowCounter < 150 && isRunning) {
+                    document.getElementById('statusMessage').textContent = "弹窗正在运行中...";
+                }
+            });
+            
+            // 添加拖动功能
+            let isDragging = false;
+            let dragOffsetX, dragOffsetY;
+            
+            titleBar.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragOffsetX = e.clientX - popup.offsetLeft;
+                dragOffsetY = e.clientY - popup.offsetTop;
+                popup.style.zIndex = 1000 + windowCounter;
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    popup.style.left = `${e.clientX - dragOffsetX}px`;
+                    popup.style.top = `${e.clientY - dragOffsetY}px`;
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+            
+            // 更新计数器
+            windowCounter++;
+            document.getElementById('counter').textContent = windowCounter;
+            
+            // 检查是否达到150个
+            if (windowCounter >= 150) {
+                stopPopup();
+                document.getElementById('statusMessage').textContent = "已达到150个弹窗，弹窗已停止";
+            }
+        }
+        
+        // 开始弹窗
+        function startPopup() {
+            if (isRunning) return;
+            
+            // 获取输入的文字
+            const inputText = document.getElementById('customText').value.trim();
+            if (!inputText) {
+                document.getElementById('statusMessage').textContent = "请输入消息";
+                return;
+            }
+            
+            customText = inputText;
+            isRunning = true;
+            popupInterval = setInterval(createPopupWindow, 100);
+            document.getElementById('statusMessage').textContent = "弹窗正在运行中...";
+        }
+        
+        // 停止弹窗
+        function stopPopup() {
+            isRunning = false;
+            if (popupInterval) {
+                clearInterval(popupInterval);
+                popupInterval = null;
+            }
+        }
+        
+        // 添加事件监听器
+        document.getElementById('startBtn').addEventListener('click', startPopup);
+        
+        // 支持按Enter键开始
+        document.getElementById('customText').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startPopup();
+            }
+        });
+        
+        // 页面加载时创建星星
+        window.addEventListener('load', () => {
+            createStars();
+        });
+    </script>
+</body>
+</html>
